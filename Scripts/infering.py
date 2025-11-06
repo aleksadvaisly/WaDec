@@ -1,14 +1,15 @@
 import torch,re,os
-from transformers import AutoModelForCausalLM, BitsAndBytesConfig, AutoTokenizer, GenerationConfig
+from transformers import AutoModelForCausalLM, AutoTokenizer, GenerationConfig
 from peft import PeftModel
 from Utils.WatModuleParcer import WatModule
-from tree_sitter import Language, Parser
 from Utils.formatting import formated_c
 import argparse
-C_LANGUAGE = Language('Metrics/Codebleu/so/my-languages.so', 'c')
-parser = Parser()
-parser.set_language(C_LANGUAGE)
-device = "cuda:1"  
+# Wyłączamy tree-sitter tymczasowo dla macOS
+# from tree_sitter import Language, Parser
+# C_LANGUAGE = Language('Metrics/Codebleu/so/my-languages.so', 'c')
+# parser = Parser()
+# parser.set_language(C_LANGUAGE)
+device = "mps"  
 
 def parse_arguments():
     parser = argparse.ArgumentParser(description='Infering')
@@ -23,7 +24,8 @@ def load_model(args):
     tokenizer = AutoTokenizer.from_pretrained(base_model)
     model = AutoModelForCausalLM.from_pretrained(
         base_model,
-        quantization_config=BitsAndBytesConfig(load_in_8bit=True),
+        # Wyłączamy kwantyzację dla Apple Silicon
+        # quantization_config=BitsAndBytesConfig(load_in_8bit=True),
         torch_dtype=torch.float16,
         device_map=device
     )
@@ -46,8 +48,8 @@ def get_declaration(wat_block_str:str, wat_module:WatModule):
     return '\n'.join(call_func_declarations)
 
 def is_error(c_text: str) -> bool:
-    root_node = parser.parse(bytes(c_text, 'utf8')).root_node
-    return root_node.has_error
+    # Wyłączamy sprawdzanie błędów składni tymczasowo
+    return False
 
 def get_prompt(wat_block_str:str, wat_module:WatModule):
     return f"""

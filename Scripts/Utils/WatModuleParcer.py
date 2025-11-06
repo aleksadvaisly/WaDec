@@ -1,6 +1,12 @@
-from tree_sitter import Language, Parser, Node
 import re, os
-C_LANGUAGE = Language('/home/sxy/tree_sitter/build/my-languages.so', 'wat')
+import os.path
+
+# Wyłączamy tree-sitter tymczasowo dla macOS
+# from tree_sitter import Language, Parser, Node
+# script_dir = os.path.dirname(os.path.abspath(__file__))
+# so_path = os.path.join(script_dir, '../Metrics/Codebleu/so/my-languages.so')
+# C_LANGUAGE = Language(so_path, 'wat')
+C_LANGUAGE = None
 class WatModule:
     def __init__(self):
         self.content = ""
@@ -438,7 +444,7 @@ class WatModule:
                 ]
         return []
     # block_block下有instr_list
-    def find_loop_block(self,block_block:Node):
+    def find_loop_block(self,block_block):
         # instr_list
         # instr
         # instr_block/instr_plain
